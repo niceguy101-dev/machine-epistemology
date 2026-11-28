@@ -156,7 +156,7 @@ python -m pip install -r requirements.txt
 python Machine_Epistemology_world_sweep.py
 ```
 
-The script writes `sweep_results.csv` alongside the Python file and prints `Total runs: 1350`. Each row contains the run configuration, seed, sample sizes and outcome metrics. The file is automatically regenerated when the script is executed. For reference, the uploaded original script wrote this CSV to a machine-specific directory; this published copy changes **only the output-file location**, without changing experimental settings, models, or metrics.
+The [verified results CSV](sweep_results.csv) is included for inspection. The script also writes `sweep_results.csv` alongside the Python file and prints `Total runs: 1350`. Each row contains the run configuration, seed, sample sizes and outcome metrics. The file is automatically regenerated when the script is executed. For reference, the uploaded original script wrote this CSV to a machine-specific directory; this published copy changes **only the output-file location**, without changing experimental settings, models, or metrics.
 
 ### Current research status
 
