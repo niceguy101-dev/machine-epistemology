@@ -105,3 +105,59 @@ Research Status
 Ongoing independent exploratory research.
 
 The current repository documents an initial experiment and is intended to expand as further experiments are completed and evaluated.
+
+
+---
+## Experiment 2 — Repeated hidden-rule world sweep (1,350 runs)
+
+The [world-sweep Python script](Machine_Epistemology_world_sweep.py) extends the introductory demonstration to repeated simulated environments. **This study has been implemented and executed**; it is separate from the proposed future experiments on open-ended concept construction.
+
+### Research question
+
+How do held-out prediction accuracy and *exact syntactic* recovery of a hidden Boolean rule change when the amount of training data, rule complexity, number of attributes, or label noise changes?
+
+### Method
+
+The script generates binary worlds with 4, 6, or 8 attributes (16, 64, or 256 possible entities). Hidden classification rules are disjunctions of 1–3 two-literal conjunctions (DNF). It compares:
+
+- **1-nearest-neighbour (1-NN)** predictions from the closest labelled training example, measured by Hamming distance.
+- **Greedy symbolic rule induction**, which chooses candidate one- or two-literal conjunctions to cover positive training examples, subject to a term budget.
+- A **majority-class** baseline for reference.
+
+The parameter grid is: 3 attribute counts × 3 hidden-rule complexities × 2 training-label noise levels (0% or independently flipped with 10% probability) × 5 *nominal* training densities (8%, 15%, 25%, 40%, 60%) = **90 configurations**, each run with **15 different seeds**, for **1,350 runs**. Only training labels receive noise; held-out labels stay clean.
+
+The script records held-out accuracy for both learners; symbolic training accuracy; exact syntactic rule matching; and two operational flags. See the code for their precise thresholds. The minimum training size and the requirement to reserve a held-out set mean **actual realised training densities sometimes differ from nominal density settings**.
+
+### Reproduced findings
+
+Means grouped by *nominal* training density, across the remaining parameters:
+
+| Training label noise | Nominal density | Symbolic held-out accuracy | Exact syntactic rule match |
+| --- | ---: | ---: | ---: |
+| 0% | 8% | 75.5% | 20.0% |
+| 0% | 60% | 94.1% | 76.3% |
+| 10% | 8% | 66.0% | 3.0% |
+| 10% | 60% | 69.7% | 17.0% |
+
+These are descriptive results from controlled synthetic worlds, not evidence of human-like understanding or general autonomous concept discovery. **Important limitations:**
+
+- **Exact syntactic matching is not logical equivalence.** A learned rule can describe exactly the same Boolean function but fail the exact-match metric because it is written differently. The reported match rate must not be read as the rate of functionally correct rule identification.
+- The worlds are deliberately small, use a restricted hidden-rule family, and the greedy solver is not guaranteed to discover an optimal rule.
+- The `underdetermined` flag is a training-versus-held-out accuracy diagnostic, **not a direct proof that the correct rule is unidentifiable**.
+- The `nn_spurious` flag includes *symbolic learner* exact-match failure in its definition; it **does not directly measure** whether 1-NN has or lacks an internal rule representation.
+- Nominal densities, sampled training counts, noisy-label realisations, and a restricted Boolean hypothesis space limit how widely these findings generalise.
+
+### Reproduce the world sweep
+
+Requires Python 3 and the dependencies in [`requirements.txt`](requirements.txt). From the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+python Machine_Epistemology_world_sweep.py
+```
+
+The script writes `sweep_results.csv` alongside the Python file and prints `Total runs: 1350`. Each row contains the run configuration, seed, sample sizes and outcome metrics. The file is automatically regenerated when the script is executed. For reference, the uploaded original script wrote this CSV to a machine-specific directory; this published copy changes **only the output-file location**, without changing experimental settings, models, or metrics.
+
+### Current research status
+
+The introductory study and the 1,350-run parameter sweep are **completed computational experiments**. Subsequent work on stronger baselines, Boolean-function equivalence, active example selection, reusable abstractions, cross-world transfer, and broader evidence of structure learning is **planned or in progress**, not established by the results above.
