@@ -1,4 +1,14 @@
-Machine Epistemology
+# Machine Epistemology
+
+**Independent undergraduate AI research · Symbolic rule learning · Generalisation · Experimental evaluation**
+
+**Central question:** When a model predicts correctly, what evidence shows that it has identified the underlying rule rather than merely fitting observed examples?
+
+**Start here:** [Experiment 1 notebook](Identify_Hidden_Rules_Machine_Epistemology.ipynb) · [1,350-run sweep code](Machine_Epistemology_world_sweep.py) · [Sweep results CSV](sweep_results.csv) · [Reproduction dependencies](requirements.txt)
+
+**Status:** Two controlled synthetic experiments completed; broader concept-formation and transfer investigations remain research directions. This repository distinguishes empirical results from proposed follow-up work.
+
+---
 
 Exploratory research into rule identification, generalisation, and conceptual abstraction in artificial agents.
 
@@ -104,7 +114,7 @@ Research Status
 
 Ongoing independent exploratory research.
 
-The current repository documents an initial experiment and is intended to expand as further experiments are completed and evaluated.
+The repository contains an introductory experiment and a completed 1,350-run parameter sweep, with additional research directions described below.
 
 
 ---
