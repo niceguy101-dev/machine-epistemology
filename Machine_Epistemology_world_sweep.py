@@ -93,9 +93,9 @@ def satisfies(onehot, cols):
 
 def induce_rule_greedy(onehot_train, y_train, candidates, lit_col, max_terms):
     """Greedy set-covering: repeatedly add the conjunction that covers the
-    most currently-uncovered positives with zero (or fewest) false
-    positives on the training set, until positives are covered or the
-    term budget is exhausted."""
+    most currently-uncovered positives with zero false positives on the
+    training set for the configured worlds, stopping when no admissible
+    term adds coverage or the term budget is exhausted."""
     uncovered = (y_train == 1).copy()
     chosen = []
     for _ in range(max_terms):
@@ -109,8 +109,8 @@ def induce_rule_greedy(onehot_train, y_train, candidates, lit_col, max_terms):
             fp = int((pred & (y_train == 0)).sum())
             if tp_new == 0:
                 continue
-            # primary: maximise new positives covered with zero FP;
-            # fall back to allowing FP if nothing clean is available
+            # In this sweep (at most 256 entities), any FP makes the
+            # score lower than -1, so only zero-FP terms are accepted.
             score = tp_new - 1000 * fp
             if (score > best_score) or (score == best_score and len(cand) < (best_len or 99)):
                 best_cand, best_score, best_fp, best_len = cand, score, fp, len(cand)
@@ -192,6 +192,9 @@ def run_one(n_attrs, complexity, density, noise, seed):
     sym_train_acc = (train_pred == y_train).mean()
     sym_heldout_acc = (heldout_pred == y_heldout).mean()
     exact_match = canonical(rule) == canonical(true_terms)
+    # Compare across the entire clean Boolean world, including training inputs.
+    full_pred = rule_predict(onehot, rule, lit_col)
+    functional_match = bool(np.array_equal(full_pred, label))
 
     underdetermined = (sym_train_acc >= max(0.95, 1 - noise - 0.02)) and (sym_heldout_acc < 0.95)
     nn_spurious = (nn_heldout_acc >= 0.9) and (not exact_match) and (density <= 0.30)
@@ -202,6 +205,7 @@ def run_one(n_attrs, complexity, density, noise, seed):
         nn_heldout_acc=nn_heldout_acc, sym_train_acc=sym_train_acc, sym_heldout_acc=sym_heldout_acc,
         majority_acc=majority_acc, exact_match=exact_match, underdetermined=underdetermined,
         nn_spurious=nn_spurious,
+        functional_match=functional_match, realised_density=n_train / n_entities,
     )
 
 
